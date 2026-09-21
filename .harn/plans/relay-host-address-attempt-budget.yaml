@@ -1,0 +1,51 @@
+id: relay-host-address-attempt-budget
+title: Give relay host address attempts a local two-second budget
+notes: >
+  Narrow correction from 03481a33f87f8b16b8a35522084e37ebf7c9c168 for Richard's
+  message 3179. Add only autoSelectFamilyAttemptTimeout: 2000 beside the bounded
+  host dial's existing handshakeTimeout. Preserve the overall 10-second opening
+  limit, dual-stack selection, process defaults, alias pin/fallback policy and
+  browser behavior. Add one constructor-options regression and run only
+  link.spec.ts; existing live probe evidence is sufficient and is not repeated.
+  XPS validation remains an operator update followed by its next natural redial.
+  This addresses high-latency host redial, not attribution of the 21:26 incident.
+assumptions:
+  create:
+    - id: relay-host-address-budget-is-per-dial
+      title: Bounded host dials allow two seconds per candidate address
+      statement: >
+        The bounded relay host WebSocket dial must set
+        autoSelectFamilyAttemptTimeout to 2000 milliseconds in that individual
+        dial's options alongside handshakeTimeout, so high-latency candidate
+        addresses can complete within the existing overall opening deadline.
+        Unbounded loopback calls retain their constructor defaults; no address
+        family is forced and no process-wide network default is changed.
+      reason: The measured relay path exceeds Node's default per-address attempt budget.
+      depends_on:
+        - relay-host-opening-attempt-is-bounded
+  reviewed:
+    - id: relay-host-opening-attempt-is-bounded
+      outcome: unchanged
+      reason: Preserve the overall opening deadline and existing error/close recovery.
+    - id: relay-link-lifecycle
+      outcome: unchanged
+      reason: No change to socket ownership, backoff, bridge, authentication or keepalive.
+    - id: relay-link-dials-with-alias-fallback
+      outcome: unchanged
+      reason: Preserve explicit alias pins and all existing fallback selection.
+files:
+  - packages/switchboard/src/relay/link.ts
+  - packages/switchboard/src/relay/link.spec.ts
+  - .harn/plans/relay-host-address-attempt-budget.yaml
+anchors:
+  relay-host-opening-attempt-is-bounded:
+    relay-host-opening-timeout:
+      action: change
+      reason: Add the per-address attempt budget to the bounded constructor options.
+    relay-host-opening-timeout-regression:
+      action: change
+      reason: Add one unit case verifying the bounded dial options.
+  relay-host-address-budget-is-per-dial:
+    relay-host-address-options-regression:
+      action: change
+      reason: Assert both timeout options and preserve the unbounded call shape.
