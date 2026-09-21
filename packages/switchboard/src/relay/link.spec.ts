@@ -3,7 +3,7 @@ import { createServer as createHttpServer } from 'node:http';
 import { createServer as createNetServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WebSocketServer } from 'ws';
 
 import { SessionInitiator, StreamKind, StreamMux, generateTunnelKeypair } from '@codor/tunnel';
@@ -55,6 +55,32 @@ function enabledStore() {
 
 // harn:assume relay-host-opening-attempt-is-bounded ref=relay-host-opening-timeout-regression
 describe('relay host opening deadline', () => {
+  // harn:assume relay-host-address-budget-is-per-dial ref=relay-host-address-options-regression
+  it('sets the per-address budget alongside the host opening timeout only on bounded dials', async () => {
+    const construct = vi.fn();
+    vi.resetModules();
+    vi.doMock('ws', () => ({
+      default: class {
+        binaryType?: string;
+        constructor(...args: unknown[]) { construct(...args); }
+      },
+    }));
+    try {
+      const { dialWs: dialWithMock } = await import('./link.js');
+      dialWithMock('wss://relay.invalid', 10_000);
+      expect(construct).toHaveBeenNthCalledWith(1, 'wss://relay.invalid', {
+        handshakeTimeout: 10_000,
+        autoSelectFamilyAttemptTimeout: 2000,
+      });
+      dialWithMock('ws://127.0.0.1:1/ws');
+      expect(construct).toHaveBeenNthCalledWith(2, 'ws://127.0.0.1:1/ws');
+    } finally {
+      vi.doUnmock('ws');
+      vi.resetModules();
+    }
+  });
+  // harn:end relay-host-address-budget-is-per-dial
+
   it('surfaces a stalled opening handshake through the ordinary error and close path', async () => {
     const server = createNetServer((peer) => {
       peer.on('data', () => {

@@ -1,0 +1,14 @@
+id: relay-host-address-budget-is-per-dial
+hash: a-a1f2f6d8a28e
+title: Bounded host dials allow two seconds per candidate address
+state: active
+statement: >
+  The bounded relay host WebSocket dial must set autoSelectFamilyAttemptTimeout
+  to 2000 milliseconds in that individual dial's options alongside
+  handshakeTimeout, so high-latency candidate addresses can complete within the
+  existing overall opening deadline. Unbounded loopback calls retain their
+  constructor defaults; no address family is forced and no process-wide network
+  default is changed.
+depends_on:
+  - relay-host-opening-attempt-is-bounded
+created_by: relay-host-address-attempt-budget
