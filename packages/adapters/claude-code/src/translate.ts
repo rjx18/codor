@@ -69,6 +69,7 @@ function normalizeStreamUtilization(value: unknown): number | undefined {
 // Seeded from paseo's curated Claude catalog. A result's engine-reported
 // modelUsage.contextWindow replaces this seed when it is available.
 const CLAUDE_CONTEXT_WINDOWS = new Map<string, number>([
+  ['claude-opus-5-6', 1_000_000],
   ['claude-fable-5', 1_000_000],
   ['claude-opus-4-8[1m]', 1_000_000],
   ['claude-opus-4-8', 200_000],

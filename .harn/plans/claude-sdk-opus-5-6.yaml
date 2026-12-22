@@ -1,0 +1,37 @@
+id: claude-sdk-opus-5-6
+title: Bump the Claude Agent SDK to 0.3.354 so the opus alias reaches Claude
+  Opus 5.6, and seed the Opus 5.6 context window.
+notes: >-
+  Claude Opus 5.6 first ships in Claude Code 2.1.354, bundled by
+  @anthropic-ai/claude-agent-sdk 0.3.354 (changelog: "Updated to parity with
+  Claude Code v2.1.354"; Claude Code changelog: "Added Claude Opus 5.6
+  (claude-opus-5-6) ... now the default Opus model on most plans and
+  providers"). Codor passes the bare `opus` alias, so raising the adapter's SDK
+  range is the whole model change; the curated catalog stays as is.
+
+  The curated context-window seed gains claude-opus-5-6 at its native 1M window
+  so the context meter shows a ceiling from session start instead of waiting for
+  the first result's engine-reported modelUsage.contextWindow, which still
+  replaces the seed exactly as before.
+assumptions:
+  reviewed:
+    - id: normalized-agent-usage-telemetry-with-estimates
+      outcome: unchanged
+      reason: The seed table only gains one curated model entry; telemetry shape,
+        pairing and engine-report precedence are unchanged.
+files:
+  - packages/adapters/claude-code/package.json
+  - pnpm-lock.yaml
+  - packages/adapters/claude-code/src/translate.ts
+  - packages/adapters/claude-code/src/translate.spec.ts
+anchors:
+  normalized-agent-usage-telemetry-with-estimates:
+    claude-usage-telemetry:
+      action: change
+      reason: Add claude-opus-5-6 at 1_000_000 to the curated context-window seed.
+    claude-usage-telemetry-regression:
+      action: change
+      reason: Regression test that a claude-opus-5-6 session seeds a 1M context
+        ceiling before any engine report.
+applied:
+  applied_at: 2026-12-22T00:05:10.765Z

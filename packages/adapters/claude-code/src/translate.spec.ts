@@ -106,6 +106,21 @@ describe('usage telemetry fixture replay', () => {
     expect(completed(all).agent_usage).not.toHaveProperty('percent');
   });
 
+  it('seeds a 1M context ceiling for an Opus 5.6 session before the engine reports one', () => {
+    const translator = createTurnTranslator();
+    translator.push({ type: 'system', subtype: 'init', session_id: 'session-56', model: 'claude-opus-5-6' });
+    const events = translator.push({
+      type: 'assistant',
+      message: { model: 'claude-opus-5-6', content: [], usage: { input_tokens: 40 } },
+    });
+    expect(events.filter((event) => event.type === 'usage_updated')).toEqual([
+      {
+        type: 'usage_updated',
+        usage: { contextWindowMaxTokens: 1_000_000, contextWindowUsedTokens: 40 },
+      },
+    ]);
+  });
+
   // harn:assume context-ceiling-follows-main-model ref=claude-main-model-window-regression
   it('takes the window override from the session model, never a larger aux model', () => {
     const translator = createTurnTranslator();
