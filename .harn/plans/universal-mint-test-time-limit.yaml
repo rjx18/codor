@@ -1,0 +1,10 @@
+id: universal-mint-test-time-limit
+title: Give the real-composition relay mint test room under parallel load
+notes: The universal mint test starts a real switchboard and takes 3.8 to 4.7 s
+  on an idle machine against vitest's 5 s default, so it times out when every
+  package's suite runs at once. Raise only this test's limit to 15 s. No
+  assertion changes.
+files:
+  - packages/cli/src/pair-universal.spec.ts
+applied:
+  applied_at: 2026-12-23T11:02:53.650Z

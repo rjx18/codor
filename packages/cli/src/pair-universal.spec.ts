@@ -63,7 +63,7 @@ describe('universal mint through the real CLI composition', () => {
       await codor.close();
       await close(relay);
     }
-  });
+  }, 15_000); // Starts a real switchboard: about 4 s idle, longer when every suite runs at once.
 });
 
 describe('codor relay pair honesty + codor pair delegation', () => {
