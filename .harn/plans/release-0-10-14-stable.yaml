@@ -1,0 +1,132 @@
+id: release-0-10-14-stable
+title: Publish stable 0.10.14 from the latest alpha
+notes: >
+  Richard #3310 chose a stable release from the latest alpha and #3316 approved
+  it. The source is origin/main 03481a33, which carries the same product code as
+  0.10.14-alpha.10, plus the relay address budget with its type correction, the
+  Claude Agent SDK bump for Opus 5.6 and one test time limit. Change only the
+  common release versions, ACP clientInfo, the CLI expected-version fixtures and
+  the release audit to 0.10.14, and carry over the alpha branch's Room38 and
+  Room42 test settling. Runtime behavior and assumption truth are unchanged.
+assumptions:
+  retire: []
+  create: []
+  reviewed:
+    - id: installed-or-published-release-artifacts-are-version-immutable
+      outcome: unchanged
+      reason: Every 0.10.14 alpha is already published, so this release uses the
+        unused stable 0.10.14 identity.
+    - id: release-candidate-requires-publishable-install-tarball
+      outcome: unchanged
+      reason: Existing exact-candidate and packed-install proofs remain mandatory.
+    - id: github-tags-publish-numbered-semver-alpha-or-stable-release
+      outcome: unchanged
+      reason: The existing main-contained signed-tag workflow remains the only
+        publisher and retains npm OIDC provenance.
+    - id: public-package-bundles-complete-codor-runtime
+      outcome: unchanged
+      reason: Only the common version advances; bundled runtime composition is
+        unchanged.
+    - id: public-npx-install-is-primary-install
+      outcome: unchanged
+      reason: npx @richhardry/codor install resolves this version through npm latest
+        once it is published.
+    - id: vscode-copilot-bridge-is-manual-local-and-credential-private
+      outcome: unchanged
+      reason: The companion VSIX remains manual and credential-private; only its
+        release identity advances.
+    - id: acp-v1-events-and-capabilities-are-negotiated
+      outcome: unchanged
+      reason: ACP behavior is unchanged; clientInfo reports the common 0.10.14
+        identity.
+    - id: workspace-gates-cover-all-buildable-projects
+      outcome: unchanged
+      reason: Recursive build, serialized tests, browser tests, audits, and install
+        proofs remain mandatory.
+    - id: setup-dry-run-reports-without-mutation-or-secret
+      outcome: unchanged
+      reason: The dry-run snapshot changes only its expected common release identity.
+    - id: platform-services-propagate-destination-pnpm-node-path
+      outcome: unchanged
+      reason: Linux and macOS service fixtures change only their selected release
+        identity.
+    - id: setup-preserves-private-platform-service
+      outcome: unchanged
+      reason: Private service rendering and lifecycle behavior are unchanged.
+    - id: setup-verifies-codor-before-creating-pairing-code
+      outcome: unchanged
+      reason: Readiness fixtures report 0.10.14; verification behavior is unchanged.
+    - id: channel-archive-requires-explicit-confirmation
+      outcome: unchanged
+      reason: The monolithic CLI regression crosses this boundary, but archive
+        behavior and expectations are unchanged.
+anchors:
+  installed-or-published-release-artifacts-are-version-immutable:
+    replaceable-preinstall-release-audit:
+      action: change
+      reason: Advance the exact immutable release candidate to 0.10.14.
+  acp-v1-events-and-capabilities-are-negotiated:
+    acp-adapter-runtime:
+      action: change
+      reason: Advance only ACP initialize clientInfo to 0.10.14.
+  setup-dry-run-reports-without-mutation-or-secret:
+    setup-dry-run-regression:
+      action: change
+      reason: Advance only the expected release identity in the dry-run snapshot.
+  platform-services-propagate-destination-pnpm-node-path:
+    node-path-systemd-regression:
+      action: change
+      reason: Advance only the Linux selected-runtime fixture identity.
+    node-path-launchd-regression:
+      action: change
+      reason: Advance only the macOS selected-runtime fixture identity.
+  setup-preserves-private-platform-service:
+    setup-platform-service-regression:
+      action: change
+      reason: Permit the nested platform fixture identity update without changing
+        behavior.
+  setup-verifies-codor-before-creating-pairing-code:
+    setup-readiness-and-pairing-regression:
+      action: change
+      reason: Permit the nested readiness fixture identity update without changing
+        behavior.
+  channel-archive-requires-explicit-confirmation:
+    channel-archive-confirmation-regression:
+      action: change
+      reason: Permit the enclosing CLI fixture update without changing archive
+        behavior.
+files:
+  - packages/web-next/tests/room38-agent-preset-settings.e2e.spec.ts
+  - packages/web-next/tests/room42-scheduled-messages.e2e.spec.ts
+  - .harn/plans/release-0-10-14-stable.yaml
+  - package.json
+  - packages/adapters/acp/package.json
+  - packages/adapters/acp/src/adapter.ts
+  - packages/adapters/antigravity/package.json
+  - packages/adapters/claude-code/package.json
+  - packages/adapters/codex/package.json
+  - packages/adapters/copilot/package.json
+  - packages/adapters/copilot/vscode-extension/package.json
+  - packages/adapters/cursor/package.json
+  - packages/adapters/gemini/package.json
+  - packages/adapters/opencode/package.json
+  - packages/bridges/core/package.json
+  - packages/bridges/slack/package.json
+  - packages/bridges/telegram/package.json
+  - packages/cli/package.json
+  - packages/cli/src/index.spec.ts
+  - packages/protocol/package.json
+  - packages/switchboard/package.json
+  - packages/web-next/package.json
+  - relay/package.json
+  - scripts/release-audit.mjs
+  - website/package.json
+verification: >
+  Require every common manifest at 0.10.14 and the three legacy exceptions
+  unchanged. Run the release and license audits locally. Require a green CI run
+  on the release branch before fast-forwarding main, and a green main run before
+  the signed v0.10.14 tag is pushed. The tag workflow is the only publisher.
+  Then verify npm latest, the GitHub Release assets and checksums, and a clean
+  install.
+applied:
+  applied_at: 2026-12-23T11:08:44.113Z
