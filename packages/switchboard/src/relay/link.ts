@@ -77,9 +77,9 @@ export interface RelaySocket {
 const RELAY_HOST_OPENING_TIMEOUT_MS = 10_000;
 
 export function dialWs(url: string, openingTimeoutMs?: number): RelaySocket {
-  const ws = openingTimeoutMs === undefined
-    ? new WebSocketImpl(url)
-    : new WebSocketImpl(url, { handshakeTimeout: openingTimeoutMs, autoSelectFamilyAttemptTimeout: 2000 });
+  // `ws` forwards this option to the socket, but its types omit it.
+  const bounded = { handshakeTimeout: openingTimeoutMs, autoSelectFamilyAttemptTimeout: 2000 };
+  const ws = openingTimeoutMs === undefined ? new WebSocketImpl(url) : new WebSocketImpl(url, bounded);
   ws.binaryType = 'nodebuffer';
   return {
     send: (data) => ws.send(data),

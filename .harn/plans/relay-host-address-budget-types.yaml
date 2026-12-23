@@ -1,0 +1,25 @@
+id: relay-host-address-budget-types
+title: Make the relay host address budget compile
+notes: 55bdddd0 passes autoSelectFamilyAttemptTimeout inline to the ws
+  constructor. ws forwards the option to the socket, but its published types
+  omit it, so tsc rejects the object literal (TS2769) and the switchboard cannot
+  build. Only vitest, which does not typecheck, ran when it was written. Name
+  the options object so the excess-property check no longer applies. The options
+  passed at runtime are identical.
+assumptions:
+  reviewed:
+    - id: relay-host-opening-attempt-is-bounded
+      outcome: unchanged
+      reason: The bounded dial passes the same handshakeTimeout as before.
+    - id: relay-host-address-budget-is-per-dial
+      outcome: unchanged
+      reason: The per-dial 2000 ms budget and unbounded call shape are unchanged.
+files:
+  - packages/switchboard/src/relay/link.ts
+anchors:
+  relay-host-opening-attempt-is-bounded:
+    relay-host-opening-timeout:
+      action: change
+      reason: Move the bounded constructor options into a named object.
+applied:
+  applied_at: 2026-12-23T10:59:06.251Z
