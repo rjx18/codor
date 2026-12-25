@@ -16,6 +16,7 @@ describe('@codor/adapter-opencode barrel', () => {
       extensions: false,
       thinking: true,
       thinking_levels: ['low', 'medium', 'high'],
+      thinking_custom: true,
       live_inbox: false,
       // Only full-access is enforced; the other two defer to opencode's own rules.
       policies: {
